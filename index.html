@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>infillDB</title>
+    <link rel="icon" type="image/x-icon" href="/images/Cavetown_Sleepyhead.jpg">
+    <body style="text-align: center; background-color:black; font-family:'jetbrains mono', monospace; color: rgb(157, 157, 218);;">
+    </body>
+    <link rel="stylesheet" href="/stylesheets/styles.css">
+   
+</head>
+
+
+<body>
+
+<div style="text-align: center;">
+<h1 style="color:rgb(157, 157, 218); font-size:50;">
+    <p>infilldb</p>
+    <p style="color:dimgray; font-size: 15px;">infill patterns are cool</p>
+
+    <table id="infillTable">
+        <thead>
+            <tr id="tableHeader"></tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+
+    <div id="statusMsg" style="margin: 10px 0; color: rgb(157, 157, 218);"></div>
+    
+    <div class="section-box">
+        <h3 style="font-size: 25px;">add infill type</h3>
+        <input type="text" id="newType" placeholder="Type" style="background-color: black; color: rgb(157, 157, 218); border: 1px solid rgb(157, 157, 218); padding: 5px; margin-right: 5px; font-family: 'jetbrains mono', monospace;">
+        <input type="text" id="newQualities" placeholder="Qualities (name: value, ...)" style="background-color: black; color: rgb(157, 157, 218); border: 1px solid rgb(157, 157, 218); padding: 5px; margin-right: 5px; font-family: 'jetbrains mono', monospace;">
+        <input type="text" id="newScore" placeholder="Score" style="background-color: black; color: rgb(157, 157, 218); border: 1px solid rgb(157, 157, 218); padding: 5px; margin-right: 5px; font-family: 'jetbrains mono', monospace;">
+        <input type="button" id="addBtn" value="add infill type" class="blog-goback-button">
+    </div>
+
+    <div style="text-align: center; margin-top: 20px; font-size: 18px; color: dimgray;">
+        <h4 style="font-size: 25px; margin-bottom: 8px; color: rgb(157, 157, 218)">score</h4>
+        <p><strong style="color: rgb(157, 157, 218)">abhorrent:</strong>  why on earth does it exist, and why is it always default?</p>
+        <p><strong style="color: rgb(157, 157, 218)">alright:</strong> better than grid, but cmon, thats a low bar </p>
+        <p><strong style="color: rgb(157, 157, 218)">good:</strong>  works pretty well for most use cases</p>
+        <p><strong style="color: rgb(157, 157, 218)">excellent:</strong>  absolutely amazing and I love it</p>
+    </div>
+
+    <script>
+    
+        const statusMsg = document.getElementById("statusMsg");
+        const tableHeader = document.getElementById("tableHeader");
+        const tableBody = document.getElementById("tableBody");
+        const newType = document.getElementById("newType");
+        const newQualities = document.getElementById("newQualities");
+        const newScore = document.getElementById("newScore");
+        const addBtn = document.getElementById("addBtn");
+
+        function sendRequest(target, action, value = {}) {
+            const request = new XMLHttpRequest();
+            request.onload = function () {
+                if (this.status >= 200 && this.status < 300) {
+                    const data = JSON.parse(this.responseText);
+                    statusMsg.innerText = data.status;
+                    renderTable(data.infill);
+                    if (action === "addInfillType" && data.status.startsWith("Added ")) {
+                        newType.value = "";
+                        newQualities.value = "";
+                        newScore.value = "";
+                    }
+                } else {
+                    statusMsg.innerText = `Request failed (${this.status}).`;
+                }
+            };
+            request.onerror = function () {
+                statusMsg.innerText = "Could not connect to the infill database server.";
+            };
+            request.open("POST", target, true);
+            request.send(JSON.stringify({ action: action, value: value }));
+        }
+
+        function renderTable(infills) {
+            tableHeader.innerHTML = "<th>Type</th><th>Qualities</th><th>Action</th>";
+            tableBody.innerHTML = "";
+            infills.forEach(function (infill) {
+                const row = document.createElement("tr");
+                [infill.type, JSON.stringify(infill.Qualities || {})].forEach(function (text) {
+                    const cell = document.createElement("td");
+                    cell.textContent = text;
+                    row.appendChild(cell);
+                });
+                const actionCell = document.createElement("td");
+                const deleteButton = document.createElement("input");
+                deleteButton.type = "button";
+                deleteButton.value = "Delete";
+                deleteButton.addEventListener("click", function () {
+                    sendRequest("/", "deleteInfill", { type: infill.type });
+                });
+                actionCell.appendChild(deleteButton);
+                row.appendChild(actionCell);
+                tableBody.appendChild(row);
+            });
+        }
+
+        addBtn.addEventListener("click", function () {
+            if (!newType.value || !newQualities.value || !newScore.value) {
+                statusMsg.innerText = "Please enter Type, Qualities, and Score.";
+                return;
+            }
+            sendRequest("/", "addInfillType", {
+                type: newType.value.trim(),
+                qualities: newQualities.value,
+                score: newScore.value
+            });
+        });
+
+        window.onload = function () {
+            sendRequest("/", "getInfills");
+        };
+    </script>
+</body>
+
+</html>

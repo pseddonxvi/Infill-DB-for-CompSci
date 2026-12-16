@@ -1,0 +1,1 @@
+{"_default": {"1": {"type": "Grid", "Qualities": {"Isotropic": "No", "Intersecting Toolpaths": "Yes", "Speed": "Fast", "Peter's Score": "Abhorrent"}}, "2": {"type": "Gyroid", "Qualities": {"Isotropic": "Yes", "Intersecting Toolpaths": "No", "Speed": "Medium", "Peter's Score": "Excellent"}}}}
