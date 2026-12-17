@@ -16,7 +16,7 @@
 <div style="text-align: center;">
 <h1 style="color:rgb(157, 157, 218); font-size:50;">
     <p>infilldb</p>
-    <p style="color:dimgray; font-size: 15px;">infill patterns are cool</p>
+    <p style="color:dimgray; font-size: 15px;">infill patterns are cool, but the compsci project is not</p>
 
     <table id="infillTable">
         <thead>
@@ -32,7 +32,7 @@
         <input type="text" id="newType" placeholder="Type" style="background-color: black; color: rgb(157, 157, 218); border: 1px solid rgb(157, 157, 218); padding: 5px; margin-right: 5px; font-family: 'jetbrains mono', monospace;">
         <input type="text" id="newQualities" placeholder="Qualities (name: value, ...)" style="background-color: black; color: rgb(157, 157, 218); border: 1px solid rgb(157, 157, 218); padding: 5px; margin-right: 5px; font-family: 'jetbrains mono', monospace;">
         <input type="text" id="newScore" placeholder="Score" style="background-color: black; color: rgb(157, 157, 218); border: 1px solid rgb(157, 157, 218); padding: 5px; margin-right: 5px; font-family: 'jetbrains mono', monospace;">
-        <input type="button" id="addBtn" value="add infill type" class="blog-goback-button">
+        <input type="button" id="addBtn" value="submit" class="db-submit-button">
     </div>
 
     <div style="text-align: center; margin-top: 20px; font-size: 18px; color: dimgray;">
@@ -115,6 +115,14 @@
             sendRequest("/", "getInfills");
         };
     </script>
+
+    <div style="text-align: center;">
+        <img src="/images/spacecraft/starliner.jpg" width="682" height="384">
+    </div>
+
+    <div style="text-align: center; margin-top: 30px; margin-bottom: 30px;">
+        <a href="/" class="blog-goback-button" title="i wanna go home" style="text-decoration: none;">homepage</a>    
+    </div>
 </body>
 
 </html>
